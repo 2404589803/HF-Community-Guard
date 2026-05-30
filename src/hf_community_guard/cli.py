@@ -57,7 +57,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="hf-guard",
         description=(
             "Advisory community firewall for malicious PRs and abusive "
-            "organization association in open AI hubs."
+            "organization association in the Hugging Face community."
         ),
     )
     sub = parser.add_subparsers(dest="command", required=True)

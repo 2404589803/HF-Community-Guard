@@ -2,7 +2,7 @@
 
 [i18n index](README.md) | [Root README](../../README.md) | [English](../README.en.md) | [简体中文](../README.zh-CN.md)
 
-HF Community Guard — это community firewall для защиты от вредоносных PR и злоупотребления связью с организациями в открытых AI hub.
+HF Community Guard — это community firewall для защиты от вредоносных PR и злоупотребления связью с организациями в сообществе Hugging Face.
 
 Инструмент помогает мейнтейнерам проверять входящие изменения до обычного review. Он выдает объяснимые сигналы и рекомендательные решения: `allow`, `warn`, `quarantine`, `block`.
 

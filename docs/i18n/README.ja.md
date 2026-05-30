@@ -2,7 +2,7 @@
 
 [i18n index](README.md) | [Root README](../../README.md) | [English](../README.en.md) | [简体中文](../README.zh-CN.md)
 
-HF Community Guard は、オープン AI ハブにおける悪意ある PR と組織関連付けの悪用を防ぐためのコミュニティ向けファイアウォールです。
+HF Community Guard は、Hugging Face コミュニティにおける悪意ある PR と組織関連付けの悪用を防ぐためのコミュニティ向けファイアウォールです。
 
 メンテナーが通常のレビューに入る前に貢献を確認できるよう、説明可能な証拠と `allow`、`warn`、`quarantine`、`block` の助言的な判定を出します。
 

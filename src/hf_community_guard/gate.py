@@ -5,6 +5,7 @@ from __future__ import annotations
 from .config import GuardConfig, apply_config
 from .models import Decision, Finding, GateResult, Severity
 from .scanners import (
+    scan_community_text,
     scan_dependencies,
     scan_dockerfiles,
     scan_org_association,
@@ -24,6 +25,7 @@ def run_pr_gate(
     """Run all MVP scanners and return an advisory gate result."""
 
     findings: list[Finding] = []
+    findings.extend(scan_community_text(changes))
     findings.extend(scan_dependencies(changes))
     findings.extend(scan_dockerfiles(changes))
     findings.extend(scan_python_code(changes))

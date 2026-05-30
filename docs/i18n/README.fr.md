@@ -2,7 +2,7 @@
 
 [Index i18n](README.md) | [README racine](../../README.md) | [English](../README.en.md) | [简体中文](../README.zh-CN.md)
 
-HF Community Guard est un pare-feu communautaire contre les PR malveillantes et les abus d'association avec des organisations dans les hubs IA ouverts.
+HF Community Guard est un pare-feu communautaire contre les PR malveillantes et les abus d'association avec des organisations dans la communauté Hugging Face.
 
 Il aide les mainteneurs à trier les contributions avant leur revue normale. Il produit des preuves explicables et des décisions consultatives : `allow`, `warn`, `quarantine`, `block`.
 

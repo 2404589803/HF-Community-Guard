@@ -1,6 +1,7 @@
 from hf_community_guard.gate import run_org_gate, run_pr_gate
 from hf_community_guard.models import Decision
 from hf_community_guard.sources import load_from_diff
+from hf_community_guard.sources import AddedLine, FileChange, parse_hf_repo_url
 from hf_community_guard.config import parse_config
 from hf_community_guard.reports import render_sarif
 
@@ -145,3 +146,52 @@ def test_sarif_renderer_contains_rule_id():
 
     assert '"version": "2.1.0"' in sarif
     assert "sh.remote-shell" in sarif
+
+
+def test_flags_offtopic_hf_inference_support_discussion():
+    change = FileChange(
+        path=(
+            "https://huggingface.co/spaces/huggingface/"
+            "InferenceSupport/discussions/10045#6a1119183cd00c8fe814ec85"
+        ),
+        added_lines=[
+            AddedLine(1, "علي البخيتي: مقاول المواقف.. من الكهنوت إلى الإلحاد"),
+            AddedLine(2, "This comment has been hidden (marked as Off-Topic)"),
+        ],
+        is_new_file=True,
+    )
+    result = run_pr_gate([change], target=change.path)
+
+    assert result.decision == Decision.QUARANTINE
+    assert any(
+        f.rule_id == "community.official-support-offtopic"
+        for f in result.findings
+    )
+    assert any(
+        f.rule_id == "community.platform-offtopic-marker"
+        for f in result.findings
+    )
+
+
+def test_parses_hf_discussion_url_as_space_repo():
+    repo = parse_hf_repo_url(
+        "https://huggingface.co/spaces/huggingface/"
+        "InferenceSupport/discussions/10045#6a1119183cd00c8fe814ec85"
+    )
+
+    assert repo is not None
+    assert repo.repo_type == "space"
+    assert repo.repo_id == "huggingface/InferenceSupport"
+    assert repo.api_url == "https://huggingface.co/api/spaces/huggingface/InferenceSupport"
+
+
+def test_parses_hf_model_and_dataset_urls():
+    model = parse_hf_repo_url("https://huggingface.co/bert-base-uncased")
+    dataset = parse_hf_repo_url("https://huggingface.co/datasets/squad")
+
+    assert model is not None
+    assert model.repo_type == "model"
+    assert model.repo_id == "bert-base-uncased"
+    assert dataset is not None
+    assert dataset.repo_type == "dataset"
+    assert dataset.repo_id == "squad"

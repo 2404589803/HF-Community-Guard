@@ -2,7 +2,7 @@
 
 [Índice i18n](README.md) | [README raíz](../../README.md) | [English](../README.en.md) | [简体中文](../README.zh-CN.md)
 
-HF Community Guard es un firewall comunitario para PR maliciosos y abuso de asociación con organizaciones en hubs abiertos de IA.
+HF Community Guard es un firewall comunitario para PR maliciosos y abuso de asociación con organizaciones en la comunidad de Hugging Face.
 
 Ayuda a mantenedores a revisar contribuciones antes de que entren al flujo normal de review. Produce evidencia explicable y decisiones consultivas: `allow`, `warn`, `quarantine`, `block`.
 

@@ -1,6 +1,7 @@
 """Dependency change analysis for ``requirements.txt`` / ``pyproject.toml``.
 
-This is the highest-signal scanner: most supply-chain attacks on AI hubs
+This is the highest-signal scanner: most supply-chain attacks on Hugging Face
+community repositories
 arrive as a new or redirected dependency. We focus on *source trust* rather
 than just "a package was added":
 

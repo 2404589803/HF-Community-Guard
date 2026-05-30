@@ -2,7 +2,7 @@
 
 [i18n index](README.md) | [Root README](../../README.md) | [English](../README.en.md) | [简体中文](../README.zh-CN.md)
 
-HF Community Guard खुले AI hubs में malicious PRs और organization association abuse से बचाने वाला community firewall है।
+HF Community Guard Hugging Face community में malicious PRs और organization association abuse से बचाने वाला community firewall है।
 
 यह maintainers को normal review से पहले incoming contributions की जांच करने में मदद करता है। यह explainable evidence और advisory decisions देता है: `allow`, `warn`, `quarantine`, `block`.
 

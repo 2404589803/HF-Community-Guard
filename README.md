@@ -16,7 +16,7 @@ license: apache-2.0
 </p>
 
 A community firewall for malicious PRs and abusive organization association in
-open AI hubs.
+the Hugging Face community.
 
 HF Community Guard is a local-first CLI that helps maintainers triage incoming
 contributions before they enter normal review. It focuses on high-signal,
@@ -45,6 +45,7 @@ decisions.
 python -m pip install -e ".[dev]"
 hf-guard check-pr incoming.patch
 hf-guard git-diff --base HEAD --fail-on quarantine
+hf-guard gate https://huggingface.co/spaces/huggingface/InferenceSupport/discussions/10045
 ```
 
 ## Documentation Map

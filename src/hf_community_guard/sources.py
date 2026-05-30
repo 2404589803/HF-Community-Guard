@@ -10,10 +10,15 @@ Two input modes are supported, both fully local:
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
+import re
+from html import unescape
 from dataclasses import dataclass, field
 from typing import Iterable, Optional
+from urllib.parse import quote, unquote, urlparse
+from urllib.request import Request, urlopen
 
 # Files we never scan as code; reduces noise and avoids huge binaries.
 _SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
@@ -21,7 +26,15 @@ _BINARY_HINT_EXTS = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".zip", ".gz", ".7z",
     ".bin", ".safetensors", ".pt", ".pth", ".onnx", ".gguf", ".ckpt", ".h5",
 }
+_TEXT_HINT_EXTS = {
+    "",
+    ".txt", ".md", ".rst", ".py", ".pyw", ".sh", ".bash", ".zsh",
+    ".json", ".yaml", ".yml", ".toml", ".cfg", ".ini", ".dockerfile",
+    ".js", ".ts", ".tsx", ".jsx", ".html", ".css", ".csv",
+}
 _MAX_FILE_BYTES = 2_000_000
+_MAX_REMOTE_FILES = 200
+_MAX_REMOTE_BYTES = 1_000_000
 
 
 @dataclass
@@ -157,6 +170,8 @@ def load_from_directory(root: str) -> list[FileChange]:
 def load_target(path: str) -> list[FileChange]:
     """Auto-detect whether ``path`` is a diff file or a directory."""
 
+    if path.startswith(("https://", "http://")):
+        return load_from_url(path)
     if os.path.isdir(path):
         return load_from_directory(path)
     if os.path.isfile(path):
@@ -176,6 +191,154 @@ def load_target(path: str) -> list[FileChange]:
             )
         ]
     raise FileNotFoundError(f"Target not found: {path}")
+
+
+def load_from_url(url: str) -> list[FileChange]:
+    """Fetch a public URL and scan its visible text or repository files.
+
+    Hugging Face repository URLs are expanded to repository-level scans. A
+    discussion URL also includes the visible discussion page text, so community
+    abuse signals are not lost.
+    """
+
+    hf_repo = parse_hf_repo_url(url)
+    if hf_repo:
+        return load_from_hf_repo_url(url, hf_repo)
+
+    return [_load_single_url_page(url)]
+
+
+def load_from_hf_repo_url(url: str, repo: "HfRepoRef") -> list[FileChange]:
+    """Load visible page text plus text-like files from a public HF repo."""
+
+    changes: list[FileChange] = []
+    if "/discussions/" in url or "/posts/" in url:
+        changes.append(_load_single_url_page(url))
+
+    metadata = _fetch_json(repo.api_url)
+    siblings = metadata.get("siblings", [])
+    for sibling in siblings[:_MAX_REMOTE_FILES]:
+        filename = sibling.get("rfilename")
+        if not filename or not _is_remote_text_file(filename):
+            continue
+        try:
+            content = _fetch_text(repo.raw_url(filename), max_bytes=_MAX_REMOTE_BYTES)
+        except OSError:
+            continue
+        lines = content.splitlines()
+        changes.append(
+            FileChange(
+                path=f"{repo.display_id}/{filename}",
+                added_lines=[AddedLine(i + 1, t) for i, t in enumerate(lines)],
+                is_new_file=True,
+            )
+        )
+    return changes
+
+
+@dataclass(frozen=True)
+class HfRepoRef:
+    """Parsed Hugging Face repository reference."""
+
+    repo_type: str
+    namespace: str
+    name: str
+
+    @property
+    def repo_id(self) -> str:
+        if not self.namespace:
+            return self.name
+        return f"{self.namespace}/{self.name}"
+
+    @property
+    def display_id(self) -> str:
+        if self.repo_type == "model":
+            return self.repo_id
+        return f"{self.repo_type}s/{self.repo_id}"
+
+    @property
+    def api_url(self) -> str:
+        quoted = quote(self.repo_id, safe="/")
+        if self.repo_type == "space":
+            return f"https://huggingface.co/api/spaces/{quoted}"
+        if self.repo_type == "dataset":
+            return f"https://huggingface.co/api/datasets/{quoted}"
+        return f"https://huggingface.co/api/models/{quoted}"
+
+    def raw_url(self, filename: str) -> str:
+        quoted_name = quote(filename, safe="/")
+        if self.repo_type == "space":
+            return f"https://huggingface.co/spaces/{self.repo_id}/resolve/main/{quoted_name}"
+        if self.repo_type == "dataset":
+            return f"https://huggingface.co/datasets/{self.repo_id}/resolve/main/{quoted_name}"
+        return f"https://huggingface.co/{self.repo_id}/resolve/main/{quoted_name}"
+
+
+def parse_hf_repo_url(url: str) -> HfRepoRef | None:
+    """Parse a Hugging Face model/dataset/Space URL into a repository ref."""
+
+    parsed = urlparse(url)
+    if parsed.netloc.lower() != "huggingface.co":
+        return None
+    parts = [unquote(p) for p in parsed.path.strip("/").split("/") if p]
+    if not parts:
+        return None
+
+    if parts[0] == "spaces" and len(parts) >= 3:
+        return HfRepoRef("space", parts[1], parts[2])
+    if parts[0] == "datasets" and len(parts) >= 3:
+        return HfRepoRef("dataset", parts[1], parts[2])
+    if parts[0] == "datasets" and len(parts) == 2:
+        return HfRepoRef("dataset", "", parts[1])
+    if parts[0] in {"models", "collections", "docs"}:
+        return None
+    if len(parts) == 1:
+        return HfRepoRef("model", "", parts[0])
+    return HfRepoRef("model", parts[0], parts[1])
+
+
+def _load_single_url_page(url: str) -> FileChange:
+    request = Request(url, headers={"User-Agent": "hf-community-guard/0.1"})
+    with urlopen(request, timeout=20) as response:
+        raw = response.read().decode("utf-8", errors="replace")
+    text = _html_to_text(raw)
+    lines = text.splitlines()
+    return FileChange(
+        path=url,
+        added_lines=[AddedLine(i + 1, t) for i, t in enumerate(lines)],
+        is_new_file=True,
+    )
+
+
+def _fetch_json(url: str) -> dict:
+    text = _fetch_text(url, max_bytes=_MAX_REMOTE_BYTES)
+    return json.loads(text)
+
+
+def _fetch_text(url: str, max_bytes: int) -> str:
+    request = Request(url, headers={"User-Agent": "hf-community-guard/0.1"})
+    with urlopen(request, timeout=20) as response:
+        raw = response.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        raise OSError(f"Remote file too large: {url}")
+    return raw.decode("utf-8", errors="replace")
+
+
+def _is_remote_text_file(filename: str) -> bool:
+    if _looks_binary(filename):
+        return False
+    ext = os.path.splitext(filename)[1].lower()
+    basename = os.path.basename(filename).lower()
+    return ext in _TEXT_HINT_EXTS or basename in {
+        "readme", "license", "dockerfile", "requirements.txt", "makefile",
+    }
+
+
+def _html_to_text(raw: str) -> str:
+    raw = re.sub(r"(?is)<(script|style).*?</\1>", "\n", raw)
+    raw = re.sub(r"(?is)<[^>]+>", "\n", raw)
+    raw = unescape(raw)
+    return "\n".join(line.strip() for line in raw.splitlines() if line.strip())
 
 
 def load_from_git_diff(base: str = "HEAD") -> list[FileChange]:

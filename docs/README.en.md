@@ -7,7 +7,7 @@
 </p>
 
 A community firewall for malicious PRs and abusive organization association in
-open AI hubs.
+the Hugging Face community.
 
 HF Community Guard is a local CLI that helps maintainers triage incoming
 contributions before they enter normal review. It focuses on high-signal,
@@ -48,6 +48,13 @@ Scan a local repository directory:
 
 ```bash
 hf-guard gate ./some-space --format markdown
+```
+
+Scan a public Hugging Face repo or discussion URL. Discussion URLs are expanded
+to the parent repository and the visible discussion page:
+
+```bash
+hf-guard gate https://huggingface.co/spaces/huggingface/InferenceSupport/discussions/10045
 ```
 
 Check organization-association abuse:

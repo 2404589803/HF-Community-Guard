@@ -2,7 +2,7 @@
 
 [i18n-Index](README.md) | [Root README](../../README.md) | [English](../README.en.md) | [简体中文](../README.zh-CN.md)
 
-HF Community Guard ist eine Community-Firewall gegen bösartige PRs und missbräuchliche Organisationszuordnung in offenen KI-Hubs.
+HF Community Guard ist eine Community-Firewall gegen bösartige PRs und missbräuchliche Organisationszuordnung in der Hugging Face Community.
 
 Das Tool hilft Maintainerinnen und Maintainern, eingehende Beiträge vor dem normalen Review zu prüfen. Es liefert erklärbare Evidenz und beratende Entscheidungen: `allow`, `warn`, `quarantine`, `block`.
 

@@ -1,3 +1,4 @@
+# pyright: reportMissingImports=false
 """Gradio demo for HF Community Guard.
 
 This Space is intentionally local and stateless: users paste a diff/patch, the
@@ -18,7 +19,7 @@ if SRC.exists():
 
 from hf_community_guard.gate import run_pr_gate
 from hf_community_guard.reports import render_json, render_markdown
-from hf_community_guard.sources import load_from_diff
+from hf_community_guard.sources import load_from_diff, load_target
 
 
 EXAMPLE_DIFF = """diff --git a/requirements.txt b/requirements.txt
@@ -42,7 +43,11 @@ def scan_patch(diff_text: str, org: str, output_format: str) -> tuple[str, str]:
     if not diff_text.strip():
         return "warn", "Paste a unified diff or patch first."
 
-    changes = load_from_diff(diff_text)
+    value = diff_text.strip()
+    if value.startswith(("https://", "http://")):
+        changes = load_target(value)
+    else:
+        changes = load_from_diff(diff_text)
     if not changes:
         return "warn", "No changed files were parsed. Please paste a unified diff."
 
@@ -66,10 +71,11 @@ with gr.Blocks(title="HF Community Guard") as demo:
         # HF Community Guard
 
         Community firewall for malicious PRs and abusive organization association
-        in open AI hubs.
+        in the Hugging Face community.
 
-        Paste a unified diff/patch below. The demo runs locally in the Space
-        process and does not store your input. Decisions are advisory:
+        Paste a unified diff/patch or a public Hugging Face repository/discussion
+        URL below. The demo runs in the Space process and does not store your
+        input. Decisions are advisory:
         `allow`, `warn`, `quarantine`, `block`.
         """
     )
@@ -87,9 +93,9 @@ with gr.Blocks(title="HF Community Guard") as demo:
         )
 
     diff_input = gr.Textbox(
-        label="Unified diff / patch",
+        label="Unified diff / patch / Hugging Face URL",
         lines=16,
-        placeholder="Paste `git diff` or PR patch content here...",
+        placeholder="Paste `git diff`, PR patch content, or a Hugging Face URL here...",
     )
 
     with gr.Row():

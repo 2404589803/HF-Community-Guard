@@ -1,7 +1,8 @@
 """Python code scanner.
 
 The goal is not to replace a full SAST engine. This scanner focuses on the
-small set of high-signal patterns that make a PR risky for an AI hub project:
+small set of high-signal patterns that make a PR risky for a Hugging Face
+community project:
 dynamic execution, shell execution, credential access, and hidden network
 exfiltration.
 """

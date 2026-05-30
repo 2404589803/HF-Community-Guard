@@ -1,7 +1,7 @@
 """HF Community Guard.
 
 A community firewall for malicious PRs and abusive organization association
-in open AI hubs.
+in the Hugging Face community.
 
 The tool is intentionally conservative: it never auto-reports, exposes, or
 attacks anyone. Every decision is explainable, configurable, and advisory.

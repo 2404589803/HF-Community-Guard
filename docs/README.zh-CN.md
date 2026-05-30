@@ -6,7 +6,7 @@
   <img src="../assets/hf-community-guard-icon.png" alt="HF Community Guard 图标" width="220">
 </p>
 
-HF Community Guard 是一个面向开放 AI 社区的贡献入口防火墙，用来帮助维护者拦截恶意 PR、低质量自动化贡献，以及滥用组织关联标记的内容。
+HF Community Guard 是一个面向 Hugging Face 社区的贡献入口防火墙，用来帮助维护者拦截恶意 PR、低质量自动化贡献，以及滥用组织关联标记的内容。
 
 它是一个本地优先的 CLI 工具，会在贡献进入正常 review 前给出可解释证据，并输出建议性的 `allow / warn / quarantine / block` 决策。
 
@@ -44,6 +44,12 @@ hf-guard git-diff --base HEAD --fail-on quarantine
 
 ```bash
 hf-guard gate ./some-space --format markdown
+```
+
+扫描公开 Hugging Face 仓库或 discussion 链接。discussion 链接会自动展开到父仓库，并同时扫描可见 discussion 页面：
+
+```bash
+hf-guard gate https://huggingface.co/spaces/huggingface/InferenceSupport/discussions/10045
 ```
 
 检查组织关联滥用：

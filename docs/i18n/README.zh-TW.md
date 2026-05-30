@@ -6,7 +6,7 @@
   <img src="../../assets/hf-community-guard-icon.png" alt="HF Community Guard 圖示" width="220">
 </p>
 
-HF Community Guard 是一個面向開放 AI 社群的貢獻入口防火牆，用來協助維護者攔截惡意 PR、低品質自動化貢獻，以及濫用組織關聯標記的內容。
+HF Community Guard 是一個面向 Hugging Face 社群的貢獻入口防火牆，用來協助維護者攔截惡意 PR、低品質自動化貢獻，以及濫用組織關聯標記的內容。
 
 它是一個本地優先的 CLI 工具，會在貢獻進入正常 review 前提供可解釋證據，並輸出建議性的 `allow`、`warn`、`quarantine`、`block` 決策。
 
