@@ -1,0 +1,30 @@
+# HF Community Guard policy.
+#
+# Keep this file conservative. A block is an advisory CI stop that asks for
+# human review, not a public accusation against a contributor.
+
+fail_on: quarantine
+
+allowed_deploy_clis:
+  - wrangler
+
+allowed_domains:
+  - huggingface.co
+  - hf.co
+  - api.groq.com
+  - api.cerebras.ai
+
+trusted_orgs:
+  - huggingface
+  - bigscience
+  - eleutherai
+
+ignored_paths:
+  - tests/**
+
+ignore_rules:
+  # Example:
+  # - docker.deploy-cli
+
+severity_overrides:
+  docker.deploy-cli: low

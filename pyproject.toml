@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hf-community-guard"
+version = "0.1.0"
+description = "A community firewall for malicious PRs and abusive organization association in open AI hubs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "HF Community Guard contributors" }]
+keywords = ["huggingface", "security", "supply-chain", "pull-request", "code-review"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+hf-guard = "hf_community_guard.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-org/hf-community-guard"
+Issues = "https://github.com/your-org/hf-community-guard/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

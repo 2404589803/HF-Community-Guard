@@ -1,0 +1,2 @@
+# Runtime dependencies for the Hugging Face Space.
+# Gradio is installed by the Space runtime because README metadata uses sdk: gradio.

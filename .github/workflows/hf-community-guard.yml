@@ -1,0 +1,55 @@
+name: HF Community Guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install HF Community Guard
+        run: python -m pip install -e .
+
+      - name: Run gate
+        run: |
+          hf-guard git-diff \
+            --base origin/${{ github.base_ref }} \
+            --format markdown \
+            --output hf-community-guard-report.md \
+            --fail-on quarantine
+
+      - name: Generate SARIF
+        if: always()
+        run: |
+          hf-guard git-diff \
+            --base origin/${{ github.base_ref }} \
+            --format sarif \
+            --output hf-community-guard.sarif || true
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: hf-community-guard.sarif
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hf-community-guard-report
+          path: hf-community-guard-report.md
